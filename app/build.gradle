@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.wifienterprisetv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.wifienterprisetv'
+        minSdk 21
+        // targetSdk 28 a propósito: a partir de 29, WifiManager.addNetwork() deja de funcionar
+        // para apps normales y esta app depende de esa API.
+        //noinspection ExpiredTargetSdkVersion
+        targetSdk 28
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
