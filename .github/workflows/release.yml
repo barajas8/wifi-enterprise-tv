@@ -1,0 +1,29 @@
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      # Publica cada APK de releases/ en la Release de su etiqueta; si ya hay otro distinto, lo sustituye.
+      - run: |
+          set -euo pipefail
+          for apk in $(ls releases/WiFiEnterpriseTV-*.apk | sort -V); do
+            name=$(basename "$apk")
+            version=${name#WiFiEnterpriseTV-}
+            version=${version%.apk}
+            tag="v$version"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" "$apk" --verify-tag --title "WiFi Enterprise TV $version" --generate-notes
+              continue
+            fi
+            rm -rf published
+            gh release download "$tag" -p "$name" -D published || true
+            cmp -s "$apk" "published/$name" || gh release upload "$tag" "$apk" --clobber
+          done

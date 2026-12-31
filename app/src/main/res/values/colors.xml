@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0F1420</color>
+    <color name="card">#1A2233</color>
+    <color name="field">#27324A</color>
+    <color name="focus">#FFFFFF</color>
+    <color name="accent">#2F7DE1</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_secondary">#B4C0D4</color>
+    <color name="ok">#5FD68B</color>
+    <color name="busy">#F5C451</color>
+    <color name="error">#FF8A80</color>
+    <color name="icon_background">#1C5AA0</color>
+</resources>

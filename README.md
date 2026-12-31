@@ -6,12 +6,15 @@ Muchos dispositivos Android TV pueden conectarse a estas redes (el sistema lo so
 
 ## Funciones
 
-- Métodos EAP: **PEAP** y **TTLS**.
-- Fase 2: **MSCHAPv2**, **PAP**, **GTC** o ninguna.
+- Métodos EAP: **PEAP**, **TTLS** y **TLS** (con certificado de usuario `.p12` / `.pfx`).
+- Fase 2: **MSCHAPv2**, **MSCHAP**, **PAP**, **GTC** o ninguna, según el método EAP.
+- Validación del servidor con **certificado de CA** y **dominio**.
+- Búsqueda de redes Enterprise cercanas y soporte de redes ocultas.
+- En español e inglés, según el idioma del sistema.
 - Identidad anónima opcional.
 - Interfaz pensada para el mando a distancia.
-- Registro en pantalla del proceso: estado del supplicant, errores de autenticación y conexión.
-- Recuerda la red, el usuario y los métodos para la próxima vez. **La contraseña nunca se guarda en la app**; solo la almacena Android dentro de la configuración de la red.
+- Registro en pantalla del proceso: estado del supplicant, errores de autenticación y conexión. Solo indica «Conectado» si es la red que has pedido.
+- Recuerda la red, el usuario y los métodos para la próxima vez. **Las contraseñas y el certificado de usuario nunca se guardan en la app**; solo los almacena Android dentro de la configuración de la red.
 - Sin internet, sin anuncios, sin rastreo. Ninguna dependencia externa.
 
 ## Compatibilidad
@@ -20,9 +23,25 @@ Muchos dispositivos Android TV pueden conectarse a estas redes (el sistema lo so
 |---|---|
 | 5.0 – 9 (API 21–28) | Debería funcionar. Diseñada para Xiaomi Mi Box S (Android TV 9). Se agradecen informes de prueba en otros modelos. |
 | 10 (API 29) | Probablemente funcione, porque la app apunta a `targetSdk 28`. |
-| 11 o superior | Puede que el sistema rechace redes sin certificado CA validado. |
+| 11 o superior | Puede que el sistema exija certificado de CA y dominio del servidor. |
 
-> La app **no valida el certificado del servidor** (equivale a "No validar" en los ajustes de Android). Es cómodo en una red doméstica propia, pero en redes ajenas un atacante podría suplantar el punto de acceso y capturar tus credenciales. Úsala en redes de confianza.
+## Certificados
+
+Copia los archivos a un pendrive o al almacenamiento de la TV y elígelos desde la app.
+
+- **CA** (`.pem`, `.crt`, `.cer`, `.der`): la CA que firmó el certificado de tu servidor RADIUS. En una instalación típica de FreeRADIUS es `/etc/freeradius/3.0/certs/ca.pem`. En Android 5 y 6 solo se usa el primer certificado del archivo.
+- **Dominio del servidor:** el nombre (DNS) que aparece en el certificado del servidor. Requiere Android 6 o superior.
+- **Usuario** (`.p12`, `.pfx`): solo para EAP-TLS. Si la TV no puede leer un archivo creado con OpenSSL 3, vuelve a exportarlo en el formato antiguo:
+
+  ```bash
+  openssl pkcs12 -export -legacy -in usuario.crt -inkey usuario.key -out usuario.p12
+  ```
+
+> Si **no eliges un certificado de CA**, la app no valida el servidor: un atacante podría suplantar el punto de acceso y capturar tus credenciales. Hazlo solo en redes de confianza.
+
+### Permisos
+
+Se piden solo al usar la función que los necesita: **ubicación** para buscar redes (lo exige Android) y **almacenamiento** para leer certificados.
 
 ## Instalación
 
@@ -35,7 +54,9 @@ Muchos dispositivos Android TV pueden conectarse a estas redes (el sistema lo so
 
    Si la TV todavía no tiene red, puedes conectarla un momento al punto de acceso del móvil.
 4. Si ya existe en la TV una red con el mismo nombre creada desde Ajustes, **olvídala** primero.
-5. Abre **WiFi Enterprise**, rellena los datos y pulsa **CONECTAR**.
+5. Abre **WiFi Enterprise**, rellena los datos y pulsa **Conectar**.
+
+> **Si instalaste la 1.0.0 antes del 31 de diciembre de 2026:** estaba firmada con otra clave y las versiones actuales no se instalan encima. Desinstálala primero. Al hacerlo, Android borra las redes WiFi que creó la app, así que pasa antes el APK a la TV (o usa un pendrive) y ten a mano los datos de la red.
 
 ## Configuración habitual con FreeRADIUS
 
@@ -62,8 +83,17 @@ sudo freeradius -X
 Abre el proyecto en Android Studio, o ejecuta:
 
 ```bash
-gradle assembleRelease
+./gradlew assembleDebug
+
+# firmado con tu propia clave:
+KEYSTORE=/ruta/mi-clave.jks KEY_ALIAS=release KEYSTORE_PASSWORD=... ./gradlew assembleRelease
 ```
+
+Para actualizar una versión ya instalada, el APK debe estar firmado con la misma clave.
+
+### Publicar una versión
+
+Guarda el APK firmado como `releases/WiFiEnterpriseTV-X.Y.Z.apk` y sube el commit a `main` junto con la etiqueta `vX.Y.Z`. GitHub Actions crea la Release.
 
 ### Solo con las herramientas del SDK (sin Gradle)
 
@@ -81,12 +111,7 @@ A partir de `targetSdk 29`, Android ignora `WifiManager.addNetwork()` en apps no
 
 ## Contribuir
 
-Se aceptan issues y pull requests. Ideas pendientes:
-
-- Validación de certificado CA y dominio.
-- EAP-TLS con certificado de cliente.
-- Escaneo de redes cercanas.
-- Traducciones.
+Se aceptan issues y pull requests.
 
 ## Licencia
 

@@ -28,7 +28,8 @@ echo "==> Recursos"
   --min-sdk-version 21 --target-sdk-version 28
 
 echo "==> Java"
-javac -nowarn -Xlint:none -source 8 -target 8 -bootclasspath "$ANDROID_JAR" \
+# -parameters evita un fallo de d8 (build-tools 34) con las clases anónimas compiladas por JDK 21.
+javac -nowarn -Xlint:none -parameters -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" \
   -d "$OUT/classes" $(find "$SRC/java" "$OUT/gen" -name '*.java')
 (cd "$OUT/classes" && jar cf ../classes.jar .)
 
